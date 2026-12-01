@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Timbangan GitHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1f6feb33;
+      color: #58a6ff;
+      border: 1px solid #1f6feb;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 18px; color: #8b949e; margin-bottom: 24px; }
+    .box {
+      background: #0d1117;
+      border: 2px solid #238636;
+      border-radius: 12px;
+      padding: 24px 16px;
+      margin-bottom: 24px;
+    }
+    .value { font-size: 56px; font-weight: 700; color: #3fb950; }
+    .unit { font-size: 20px; color: #8b949e; margin-left: 4px; }
+    button {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: #30363d; }
+    .footer { margin-top: 20px; font-size: 12px; color: #8b949e; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="status" class="badge">GitHub Sync</div>
+    <h1>MONITOR LOAD CELL</h1>
+    
+    <div class="box">
+      <span id="weight" class="value">0.0</span>
+      <span id="unit" class="unit">g</span>
+    </div>
+
+    <button onclick="toggleUnit()">Ubah Satuan (g / kg)</button>
+    <div class="footer" id="updated">Memuat data dari GitHub...</div>
+  </div>
+
+  <script>
+    // Ganti USERNAME dan NAMA_REPO sesuai akun GitHub Anda
+    const DATA_URL = "https://raw.githubusercontent.com/USERNAME_GITHUB_ANDA/timbangan-iot/main/data.json";
+    
+    let gram = 0;
+    let isKg = false;
+
+    function render() {
+      const w = document.getElementById("weight");
+      const u = document.getElementById("unit");
+      if (isKg) {
+        w.textContent = (gram / 1000).toFixed(3);
+        u.textContent = "kg";
+      } else {
+        w.textContent = gram.toFixed(1);
+        u.textContent = "g";
+      }
+    }
+
+    function toggleUnit() {
+      isKg = !isKg;
+      render();
+    }
+
+    async function loadData() {
+      try {
+        // Tambahkan timestamp agar browser tidak membaca cache lama
+        const res = await fetch(DATA_URL + "?t=" + new Date().getTime());
+        const json = await res.json();
+        
+        if (json && json.berat !== undefined) {
+          gram = parseFloat(json.berat);
+          render();
+          document.getElementById("status").textContent = "Terhubung ke GitHub";
+          document.getElementById("updated").textContent = "Cek terakhir: " + new Date().toLocaleTimeString('id-ID');
+        }
+      } catch (e) {
+        document.getElementById("status").textContent = "Gagal memuat data";
+      }
+    }
+
+    setInterval(loadData, 5000);
+    loadData();
+  </script>
+
+</body>
+</html>
