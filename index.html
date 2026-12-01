@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monitor Timbangan IoT - Tes IoT</title>
+  <title>Monitor Timbangan IoT</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -76,8 +76,8 @@
   </div>
 
   <script>
-    // Langsung mengarah ke repository wahyudirohmatullah/tes-iot
-    const RAW_URL = "https://raw.githubusercontent.com/wahyudirohmatullah/tes-iot/main/data.json";
+    // Membaca langsung file data.json dari branch 'data' via GitHub API (tanpa delay cache)
+    const API_URL = "https://api.github.com/repos/wahyudirohmatullah/tes-iot/contents/data.json?ref=data";
     
     let gram = 0;
     let isKg = false;
@@ -101,10 +101,17 @@
 
     async function loadData() {
       try {
-        const res = await fetch(RAW_URL + "?nocache=" + Date.now(), { cache: "no-store" });
+        const res = await fetch(API_URL, {
+          headers: { "Accept": "application/vnd.github.v3+json" },
+          cache: "no-store"
+        });
         if (!res.ok) throw new Error("HTTP " + res.status);
         
-        const json = await res.json();
+        const fileData = await res.json();
+        // Decode isi Base64 dari GitHub API
+        const decodedText = atob(fileData.content.replace(/\n/g, ""));
+        const json = JSON.parse(decodedText);
+
         if (json && json.berat !== undefined) {
           gram = parseFloat(json.berat);
           render();
